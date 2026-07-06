@@ -60,7 +60,6 @@ If `node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/setup.js status`
 {
   "version": 1,
   "editor": { "cmd", "label", "kind", "wait_method", "configured_at" },
-  "fallback": [],
   "format": "markdown",
   "subagent": { "model": "haiku", "max_iterations": 5, "semantic_validation": true },
   "auto_trigger": {
@@ -86,7 +85,7 @@ If `node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/setup.js status`
 }
 ```
 
-`panel` defaults to `"text"` (free-form markdown answer below question). Future panel types (planned, not yet shipped): `checkbox`, `radio`, `image_picker`, `diagram`. Drop new panel files in `lib/panels/<type>.js` exporting `{render, parse}` and register in `lib/panels/registry.js`.
+`panel` defaults to `"text"` (free-form markdown answer below question). Shipped panel types: `text`, `checkbox`, `radio`, `image_picker`, `diagram`. To add more, drop new panel files in `lib/panels/<type>.js` exporting `{render, parse}` and register in `lib/panels/registry.js`.
 
 ## Files
 
@@ -122,13 +121,14 @@ huddle/
   guarded. Invoked by main thread (or `/huddle` command) via the Agent
   tool with `subagent_type: "huddle-runner"` (or `huddle:huddle-runner`
   when installed as a plugin).
+  Gate: only invoke when `subagent.semantic_validation` is `true` in
+  config.json (check via `setup.js show`). When `false`, surface the raw
+  bundle to the user without semantic triage. `subagent.model` selects
+  the triage model.
 
 ## Not yet implemented (next steps)
 
-- `~/.claude/state/huddle/` — per-session state dir
-- `Stop` / `SessionStart` hooks — orphan prune, pending-result merge
-- Async spawn + assumption snapshot + merge protocol
-- Future panel types: `checkbox`, `radio`, `image_picker`, `diagram`
+- Windows/Linux terminal-window spawn (`spawn_in_terminal` is macOS Terminal.app only)
 
 ## Independence
 

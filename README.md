@@ -48,7 +48,7 @@ Detects installed editors, asks which to use, validates, writes `config.json`. I
 
 | Command | Effect |
 |---------|--------|
-| `/huddle` | Spawn an editor session for current ambiguities (planned) |
+| `/huddle` | Spawn an editor session for current ambiguities |
 | `/huddle-setup` | Pick editor (first-run or re-config) |
 | `/huddle-show-config` | Print current config |
 | `/huddle-set-editor <cmd>` | Manual editor override |
@@ -123,7 +123,7 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 }
 ```
 
-`panel` defaults to `text`. Future planned: `checkbox`, `radio`, `image_picker`, `diagram` — drop new files in `lib/panels/<type>.js` and register.
+`panel` defaults to `text`. Shipped panel types: `text`, `checkbox`, `radio`, `image_picker`, `diagram`. To add more, drop new files in `lib/panels/<type>.js` and register.
 
 ## Config
 
@@ -136,13 +136,14 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 | Editor probe + first-run setup | ✓ shipped |
 | Auto-trigger toggles | ✓ shipped |
 | Template + parser + validator | ✓ shipped |
-| Panel registry + text panel | ✓ shipped |
-| Slash commands | ✓ 7 shipped |
-| Sync `/huddle` runner | planned |
-| Async background spawn | planned |
-| Assumption snapshot + merge | planned |
-| Hooks (Stop / SessionStart) | planned |
-| Other panels (checkbox, image, diagram) | planned |
+| All panels (text, checkbox, radio, image_picker, diagram) | ✓ shipped |
+| Slash commands | ✓ 13 shipped |
+| Sync `/huddle` runner (`lib/orchestrate.js`) | ✓ shipped |
+| Async background spawn + session state registry | ✓ shipped |
+| Assumption snapshot + merge diff | ✓ shipped |
+| Hooks (SessionStart / UserPromptSubmit) | ✓ shipped |
+| Statusline badge | ✓ shipped |
+| Windows/Linux terminal-window spawn (`spawn_in_terminal`) | planned (macOS only) |
 
 ## Cross-platform
 
