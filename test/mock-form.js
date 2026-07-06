@@ -98,7 +98,13 @@ async function main() {
   console.log(dim("  (Empty answers will be reported as pending. /STOP on its own line aborts.)\n"));
 
   const t0 = Date.now();
-  const result = launchEditor(cfg.editor.cmd, file);
+  const result = await launchEditor(cfg.editor.cmd, file, {
+    editorKind: cfg.editor.kind ?? "gui",
+    ttyCheck: cfg.editor.tty_check !== false,
+    idleWarnMs: cfg.editor.idle_warn_ms,
+    idleKillMs: cfg.editor.idle_kill_ms,
+    spawnInTerminal: cfg.editor.spawn_in_terminal === true,
+  });
   const elapsed = Math.round((Date.now() - t0) / 1000);
 
   console.log();
