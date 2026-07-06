@@ -440,6 +440,108 @@ describe("setup.launchEditor — reliability guards", () => {
   });
 });
 
+describe("setup — cross-platform terminal-window spawn", () => {
+  test("pickLinuxTerminal honors preference order", async () => {
+    const { pickLinuxTerminal } = await import("../lib/setup.js");
+    const which = (bin) =>
+      bin === "konsole" || bin === "xterm" ? `/usr/bin/${bin}` : null;
+    const picked = pickLinuxTerminal(which);
+    assert.equal(picked.bin, "konsole"); // konsole outranks xterm
+    assert.deepEqual(picked.buildArgs("/tmp/w.sh"), ["-e", "bash", "/tmp/w.sh"]);
+    assert.equal(pickLinuxTerminal(() => null), null);
+  });
+
+  test("buildWrapperScript posix: quoted cmd + sentinel touch", async () => {
+    const { buildWrapperScript } = await import("../lib/setup.js");
+    const { ext, body } = buildWrapperScript({
+      plat: "linux",
+      cmdString: "nvim -u NONE",
+      file: "/tmp/it's.md",
+      sentinel: "/tmp/it's.md.done",
+      tag: "huddle-window-x",
+    });
+    assert.equal(ext, ".sh");
+    assert.match(body, /^#!\/bin\/bash\n/);
+    assert.ok(body.includes("'nvim' '-u' 'NONE' '/tmp/it'\\''s.md'"));
+    assert.ok(body.includes("touch '/tmp/it'\\''s.md.done'"));
+  });
+
+  test("buildWrapperScript win32: batch quoting doubles percent signs", async () => {
+    const { buildWrapperScript } = await import("../lib/setup.js");
+    const { ext, body } = buildWrapperScript({
+      plat: "win32",
+      cmdString: "nvim.exe",
+      file: "C:\\Temp\\100%.md",
+      sentinel: "C:\\Temp\\100%.md.done",
+      tag: "huddle-window-y",
+    });
+    assert.equal(ext, ".cmd");
+    assert.match(body, /^@echo off\r\n/);
+    assert.ok(body.includes('"nvim.exe" "C:\\Temp\\100%%.md"'));
+    assert.ok(body.includes('type nul > "C:\\Temp\\100%%.md.done"'));
+  });
+
+  test("unsupported platform reports spawn_error via launchEditor", async () => {
+    const { launchEditor } = await import("../lib/setup.js");
+    const tmp = mkdtempSync(join(tmpdir(), "huddle-plat-test-"));
+    const f = join(tmp, "probe.md");
+    writeFileSync(f, "x");
+    const res = await launchEditor("vim", f, {
+      editorKind: "term",
+      spawnInTerminal: true,
+      platform: "sunos",
+    });
+    assert.equal(res.exitReason, "spawn_error");
+    assert.match(res.error, /not supported on platform "sunos"/);
+  });
+
+  test("headless linux (no DISPLAY) reports spawn_error", async () => {
+    const { launchEditor } = await import("../lib/setup.js");
+    const tmp = mkdtempSync(join(tmpdir(), "huddle-headless-test-"));
+    const f = join(tmp, "probe.md");
+    writeFileSync(f, "x");
+    const saved = { DISPLAY: process.env.DISPLAY, WAYLAND_DISPLAY: process.env.WAYLAND_DISPLAY };
+    delete process.env.DISPLAY;
+    delete process.env.WAYLAND_DISPLAY;
+    try {
+      const res = await launchEditor("vim", f, {
+        editorKind: "term",
+        spawnInTerminal: true,
+        platform: "linux",
+      });
+      assert.equal(res.exitReason, "spawn_error");
+      assert.match(res.error, /DISPLAY/);
+    } finally {
+      if (saved.DISPLAY !== undefined) process.env.DISPLAY = saved.DISPLAY;
+      if (saved.WAYLAND_DISPLAY !== undefined) process.env.WAYLAND_DISPLAY = saved.WAYLAND_DISPLAY;
+    }
+  });
+
+  test("linux with DISPLAY but no emulator on PATH reports spawn_error", async () => {
+    const { launchEditor } = await import("../lib/setup.js");
+    const tmp = mkdtempSync(join(tmpdir(), "huddle-noterm-test-"));
+    const f = join(tmp, "probe.md");
+    writeFileSync(f, "x");
+    const saved = { DISPLAY: process.env.DISPLAY, PATH: process.env.PATH };
+    process.env.DISPLAY = ":0";
+    process.env.PATH = tmp; // empty dir — no emulators findable
+    try {
+      const res = await launchEditor("vim", f, {
+        editorKind: "term",
+        spawnInTerminal: true,
+        platform: "linux",
+      });
+      assert.equal(res.exitReason, "spawn_error");
+      assert.match(res.error, /no supported terminal emulator/);
+      assert.match(res.error, /xterm/); // lists candidates
+    } finally {
+      if (saved.DISPLAY !== undefined) process.env.DISPLAY = saved.DISPLAY;
+      else delete process.env.DISPLAY;
+      process.env.PATH = saved.PATH;
+    }
+  });
+});
+
 describe("setup.installStatusline (idempotent + chain detect)", () => {
   // Isolate ~/.claude/settings.json by setting HOME to a temp dir before importing.
   // setup.js already imported above against real HOME — re-import after env override.

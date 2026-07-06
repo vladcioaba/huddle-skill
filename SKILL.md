@@ -128,7 +128,7 @@ huddle/
 
 ## Not yet implemented (next steps)
 
-- Windows/Linux terminal-window spawn (`spawn_in_terminal` is macOS Terminal.app only)
+- (none — roadmap clear)
 
 ## Independence
 

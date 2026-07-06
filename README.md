@@ -143,7 +143,7 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 | Assumption snapshot + merge diff | ✓ shipped |
 | Hooks (SessionStart / UserPromptSubmit) | ✓ shipped |
 | Statusline badge | ✓ shipped |
-| Windows/Linux terminal-window spawn (`spawn_in_terminal`) | planned (macOS only) |
+| Terminal-window spawn (`spawn_in_terminal`) — macOS/Linux/Windows | ✓ shipped |
 
 ## Cross-platform
 
