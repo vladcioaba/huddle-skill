@@ -285,6 +285,34 @@ describe("state.js CRUD", () => {
     assert.equal(stateMod.getSession("ghost").status, "stale");
     stateMod.removeSession("ghost");
   });
+
+  test("concurrent registrations don't lose index entries (lock)", async () => {
+    const { spawn } = await import("node:child_process");
+    const { fileURLToPath } = await import("node:url");
+    const stateScript = fileURLToPath(new URL("../lib/state.js", import.meta.url));
+    const N = 8;
+    const ids = Array.from({ length: N }, (_, i) => `race-${i}`);
+    await Promise.all(
+      ids.map((id) => {
+        const metaPath = join(stateTmp, `${id}-meta.json`);
+        writeFileSync(metaPath, JSON.stringify({ id, seq: 1, title: id, question_count: 1 }));
+        return new Promise((resolve, reject) => {
+          const child = spawn(process.execPath, [stateScript, "register", metaPath], {
+            env: { ...process.env, HUDDLE_STATE_DIR: stateTmp },
+            stdio: "ignore",
+          });
+          child.on("exit", (code) =>
+            code === 0 ? resolve() : reject(new Error(`register ${id} exited ${code}`)),
+          );
+          child.on("error", reject);
+        });
+      }),
+    );
+    for (const id of ids) {
+      assert.ok(stateMod.getSession(id), `index lost session ${id}`);
+      stateMod.removeSession(id);
+    }
+  });
 });
 
 describe("assumptions.js + diff.js (merge protocol)", () => {
