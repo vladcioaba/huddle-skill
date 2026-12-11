@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { startSession } from "../lib/web/session.js";
-import { findChromium, appArgs } from "../lib/web/window.js";
+import { findChromium, appArgs, macBundleOf, pidFromPs } from "../lib/web/window.js";
 
 const tmp = mkdtempSync(join(tmpdir(), "huddle-web-test-"));
 
@@ -154,7 +154,52 @@ describe("web/session", () => {
   });
 });
 
+describe("web/session — closing the page", () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const bye = (s) => fetch(`${s.url}bye`, { method: "POST", body: "" });
+
+  test("pagehide beacon with no ping after it ends the session as window_closed", async () => {
+    const s = await session({ byeGraceMs: 150 });
+    await postJson(`${s.url}draft`, { answers: { Q2: { text: "typed" } } });
+    await postJson(`${s.url}ping`, {});
+    await bye(s);
+    const res = await s.result;
+    assert.equal(res.reason, "window_closed");
+    assert.equal(res.answers.Q2.text, "typed");
+  });
+
+  test("a reload (beacon then ping) keeps the session open", async () => {
+    const s = await session({ byeGraceMs: 150 });
+    await postJson(`${s.url}ping`, {});
+    await bye(s);
+    await sleep(20);
+    await postJson(`${s.url}ping`, {});
+    await sleep(500);
+    let settled = false;
+    s.result.then(() => (settled = true));
+    await sleep(10);
+    assert.equal(settled, false);
+    s.abort();
+    await s.result;
+  });
+});
+
 describe("web/window", () => {
+  test("macOS bundle path from the binary path", () => {
+    assert.equal(macBundleOf("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), "/Applications/Google Chrome.app");
+    assert.equal(macBundleOf("/usr/local/bin/chromium"), null);
+  });
+  test("pid lookup matches the main process for this profile only", () => {
+    const bin = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+    const ps = [
+      `  101 ${bin} --user-data-dir=/tmp/other`,
+      `  202 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Helper --type=renderer --user-data-dir=/tmp/mine`,
+      `  303 ${bin} --app=http://x --user-data-dir=/tmp/mine --no-first-run`,
+    ].join("\n");
+    assert.equal(pidFromPs(ps, bin, "/tmp/mine"), 303);
+    assert.equal(pidFromPs(ps, bin, "/tmp/none"), null);
+  });
+
   test("HUDDLE_BROWSER overrides detection", () => {
     assert.equal(findChromium({ env: { HUDDLE_BROWSER: "/opt/x/chrome" } }), "/opt/x/chrome");
   });
