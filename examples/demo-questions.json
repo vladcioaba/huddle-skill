@@ -1,0 +1,61 @@
+[
+  {
+    "qid": "Q1",
+    "question": "Here is how I read the request path today. Click any box that is wrong or needs a change and tell me what.",
+    "panel": "diagram",
+    "mode": "annotate",
+    "diagram": "flowchart LR\n  C[Client] --> G[API gateway]\n  G --> A[Auth service]\n  G --> O[Orders service]\n  O --> DB[(Postgres)]\n  O --> Q[[Billing queue]]",
+    "links": { "G": "/Users/example/project/src/gateway/index.ts:12" }
+  },
+  {
+    "qid": "Q2",
+    "question": "Which session strategy should the new login flow use?",
+    "context": "The gateway already validates `JWT` for service-to-service calls. Server sessions add instant revocation but need a shared store.",
+    "panel": "radio",
+    "assumed": "JWT access + refresh tokens",
+    "options": [
+      { "label": "JWT access + refresh tokens", "description": "Stateless. Revocation waits for the 15-minute access token to expire.", "preview": { "code": "POST /auth/refresh\nAuthorization: Bearer <refresh>\n→ 200 { access, refresh }" } },
+      { "label": "Server sessions in Redis", "description": "Instant revocation. Adds Redis to the request path.", "preview": { "mermaid": "flowchart LR\n  B[Browser] -- cookie --> G[Gateway] --> R[(Redis)]" } }
+    ]
+  },
+  {
+    "qid": "Q3",
+    "question": "Which settings screen layout do you prefer?",
+    "panel": "radio",
+    "allow_other": false,
+    "options": [
+      { "label": "Sidebar", "preview": { "html": "<style>body{margin:0;font:13px system-ui;display:flex;height:100vh}nav{width:30%;background:#e8ecea;padding:12px}nav div{padding:6px;border-radius:4px}nav div:first-child{background:#0e7a6b;color:#fff}main{flex:1;padding:16px}h3{margin:0 0 8px}p{color:#666}</style><nav><div>Profile</div><div>Security</div><div>Billing</div></nav><main><h3>Profile</h3><p>Name, avatar, email</p></main>" } },
+      { "label": "Tabs", "preview": { "html": "<style>body{margin:0;font:13px system-ui}header{display:flex;gap:16px;padding:12px 16px;border-bottom:1px solid #ddd}header span:first-child{border-bottom:2px solid #0e7a6b;font-weight:600}main{padding:16px}h3{margin:0 0 8px}p{color:#666}</style><header><span>Profile</span><span>Security</span><span>Billing</span></header><main><h3>Profile</h3><p>Name, avatar, email</p></main>" } }
+    ]
+  },
+  {
+    "qid": "Q4",
+    "question": "Which environments should get the migration in the first rollout?",
+    "panel": "checkbox",
+    "options": ["dev", "staging", "prod-eu", "prod-us"]
+  },
+  {
+    "qid": "Q5",
+    "question": "Put these in the order you want them built.",
+    "panel": "rank",
+    "options": ["Password reset", "SSO with Google", "Audit log", "Rate limiting"]
+  },
+  {
+    "qid": "Q6",
+    "question": "How strict should lint be on legacy files?",
+    "panel": "scale",
+    "min": 1,
+    "max": 5,
+    "labels": { "1": "Warnings only", "3": "Block new issues", "5": "Block everything" }
+  },
+  {
+    "qid": "Q7",
+    "question": "Got a screenshot of the bug, or a mockup of what you want?",
+    "panel": "image_picker"
+  },
+  {
+    "qid": "Q8",
+    "question": "Anything about the deadline or reviewers I should know?",
+    "assumed": "No hard deadline; one reviewer"
+  }
+]

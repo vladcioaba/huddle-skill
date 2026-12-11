@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>__HUDDLE_TITLE__</title>
+<link rel="stylesheet" href="app.css">
+<script type="application/json" id="boot">__HUDDLE_BOOT__</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Questions"><ol id="rail"></ol></nav>
+  <main id="main">
+    <header class="masthead">
+      <h1 id="title"></h1>
+      <p class="lede">Claude stopped to check a few things with you. Answers go straight back to the session.</p>
+    </header>
+    <div id="questions"></div>
+  </main>
+</div>
+<footer class="dock" id="dock">
+  <div class="dock-inner">
+    <p class="dock-status" id="status" aria-live="polite"></p>
+    <div class="dock-actions">
+      <button type="button" class="btn btn-quiet" id="stop">Stop asking</button>
+      <button type="button" class="btn btn-quiet" id="force" hidden>Send anyway</button>
+      <button type="button" class="btn btn-go" id="send">Send answers <kbd id="kbd">⌘↵</kbd></button>
+    </div>
+  </div>
+</footer>
+<div class="sent" id="sent" hidden>
+  <div class="sent-card">
+    <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 25l7 7 13-15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 id="sent-title">Sent to Claude</h2>
+    <p id="sent-body">You can close this window.</p>
+  </div>
+</div>
+</body>
+</html>

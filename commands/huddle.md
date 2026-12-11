@@ -5,7 +5,7 @@ argument-hint: (no args — main Claude builds the question set from current amb
 
 # /huddle
 
-Run a clarification session by opening the user's configured editor with a Q&A markdown form. User answers inline, saves+closes, parser+validator returns a structured bundle. Loops if any questions remain unanswered (up to `subagent.max_iterations` from config, default 5).
+Run a clarification session. Depending on `ui.mode` in config (see `/huddle-ui`) the form opens either as a **browser app window** (rich panels: clickable diagrams, option cards with previews, scales, ranking, image drop) or as a **markdown file in the user's editor**. Either way the orchestrator returns the same structured bundle. In the browser the page itself flags unanswered questions before sending; in the editor the form reopens for unanswered ones (up to `subagent.max_iterations`, default 5).
 
 ## When to invoke
 
@@ -17,7 +17,21 @@ Run a clarification session by opening the user's configured editor with a Q&A m
 
 1. **Build the question set.** From the conversation, list the actual questions you'd ask. Each:
    - `qid`: `Q1`, `Q2`, ... (sequential, no gaps).
-   - `question`: full self-contained text. Inline any context, tradeoffs, defaults — the user only sees the editor, not the surrounding chat. Markdown including code fences (` ``` `) is allowed.
+   - `question`: full self-contained text. Inline any context, tradeoffs, defaults — the user only sees the form, not the surrounding chat. Markdown including code fences (` ``` `) is allowed; in the browser a ` ```mermaid ` fence renders as a diagram.
+   - Optional on any question: `context` (markdown shown under the question), `assumed` (your current assumption — the browser offers a one-click "Go with that"), `diagram` (Mermaid source shown as a picture), `image` / `images` (absolute paths of local images to show), `preview: {html, height?}` (an HTML mockup rendered in a sandboxed frame).
+   - `panel`: pick the input that fits the answer. All panels also work in editor mode.
+
+   | panel | use for | extra fields | answer text / `value` |
+   |---|---|---|---|
+   | `text` (default) | free-form | `placeholder` | the text |
+   | `radio` | one of N | `options`, `allow_other` (default true) | label / `{choice, other}` |
+   | `checkbox` | several of N | `options`, `allow_other` | labels joined / `{choices, other}` |
+   | `scale` | how much / how strict | `min`, `max`, `step`, `labels: {"1": "…"}` | "3 on a 1–5 scale (…)" / `3` |
+   | `rank` | priorities, order | `options` | numbered list / ordered labels |
+   | `image_picker` | screenshots, mockups | `accept: ["png", …]` | file paths / paths |
+   | `diagram` | "is this architecture right?" | `diagram` (Mermaid), `mode`: `annotate` (click a box to comment, default) \| `select` (click boxes to pick) \| `edit` (live source editor), `editable`, `links: {"NodeId": "/abs/file.ts:42"}` (adds "Open in VS Code" on that box's note) | notes / selection / edited source; `value` = `{notes, selected, source}` |
+
+   `options` entries may be strings or objects `{label, description?, recommended?, preview?}` where `preview` is one of `{mermaid}`, `{code}`, `{image}` (path or URL), `{html, height?}`. Use previews when the choice is visual (layouts, diagrams, API shapes): the user compares them side by side.
 
 2. **Write the questions JSON** to a temp file, e.g. `/tmp/huddle-questions-<timestamp>.json`:
    ```json
@@ -53,7 +67,11 @@ Run a clarification session by opening the user's configured editor with a Q&A m
 
 3. **Run the orchestrator.** Two modes — pick based on context:
 
-   **3a. Foreground (blocks until user closes editor).** Use when the
+   Add `--ui browser` or `--ui editor` to override the configured mode for
+   one session. Browser mode prints the form URL to stderr; if no window
+   appears, give the user that URL.
+
+   **3a. Foreground (blocks until the user sends or closes the form).** Use when the
    user is waiting for these answers right now and the conversation
    can pause.
    ```bash
@@ -86,8 +104,9 @@ Run a clarification session by opening the user's configured editor with a Q&A m
    (e.g. `/tmp/huddle-bundle-<ts>.json`) so the runner agent can Read it.
 
    Fields:
-   - `summary`: `all_answered` | `user_stop` | `incomplete` | `max_iterations` | `single_pass`
-   - `answers`: array of `{qid, question, answer}` — what the user provided.
+   - `summary`: `all_answered` | `user_stop` | `incomplete` | `max_iterations` | `single_pass` | `stalled` (editor: a re-asked round got no new answer) | `window_closed` (browser: closed without sending; answers typed so far are included) | `idle_timeout`
+   - `answers`: array of `{qid, question, answer}` — what the user provided. Browser mode adds `value` (structured form, see the panel table), `skipped: true` when the user pressed "Skip", and `kept_assumption: true` when they accepted your `assumed` value.
+   - `ui`, `url`, `exit_reason` (browser mode): how the form was shown and how it ended (`submitted` | `stopped` | `window_closed` | `idle_timeout`).
    - `pending`: array of `{qid, question}` — anything still unanswered.
    - `stop`: boolean — user typed `/STOP`/`/CANCEL`/`/ABORT`.
    - `iterations`: how many times the editor reopened.
@@ -164,7 +183,9 @@ node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/orchestrate.js --que
 
 ## Notes
 
-- Run-in-background (step 3b) is the recommended mode for long forms — the user can keep chatting while the editor is open. The completion notification carries the bundle file path.
+- Run-in-background (step 3b) is the recommended mode for long forms — the user can keep chatting while the form is open. The completion notification carries the bundle file path.
+- Browser mode keeps a draft as the user types (`<tmp>/<id>.draft.json`). Closing the window or interrupting the orchestrator still returns what was typed.
+- Uploaded images land in `<tmp>/huddle-uploads-<id>/`; their paths are in the answer, so you can `Read` them.
 - Concurrent `/huddle` sessions ARE supported: each gets a unique id, all live in `~/.claude/state/huddle/index.json`, all can run in parallel. Use `/huddle-list` to see them, `/huddle-stop <id>` to cancel one.
 - If `huddle not configured` error: tell user to run `/huddle-setup` first.
 - Step 4b (the runner) is optional but recommended for forms with > 3 questions — it catches ambiguous answers and proposes targeted follow-ups before you act on the bundle.

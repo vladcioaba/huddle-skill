@@ -1,6 +1,6 @@
 ---
 name: huddle
-description: Async clarification agent. When Claude needs many answers, spawn a background sub-agent that opens the user's preferred editor with a Q&A markdown form. User answers inline, sub-agent validates, main thread continues. Independent of caveman skill. Cross-platform (Node.js).
+description: Async clarification agent. When Claude needs many answers, open a form — a browser app window with clickable diagrams, option cards with previews, scales and ranking, or a markdown file in the user's editor. User answers, validator checks, main thread continues. Independent of caveman skill. Cross-platform (Node.js).
 type: skill
 triggers:
   - "/huddle"
@@ -11,6 +11,7 @@ triggers:
   - "/huddle-disable"
   - "/huddle-threshold"
   - "/huddle-force"
+  - "/huddle-ui"
   - "spawn huddle"
   - "ask in editor"
   - "answer in editor instead of scrolling"
@@ -22,7 +23,7 @@ config_file: ~/.claude/skills/huddle/config.json
 
 # Huddle
 
-Background-running clarification sub-agent. User answers a Q&A markdown file in their editor while the main conversation continues. On completion, sub-agent returns a structured bundle and main thread reconciles answers against assumptions made during async work.
+Background-running clarification sub-agent. User answers a form — a local page in a chromeless browser window (`ui.mode: "browser"`) or a markdown file in their editor (`ui.mode: "editor"`) — while the main conversation continues. On completion, sub-agent returns a structured bundle and main thread reconciles answers against assumptions made during async work.
 
 ## Routing decision (CRITICAL — main Claude reads this each turn)
 
@@ -69,6 +70,7 @@ If `node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/setup.js status`
     "force_inline": false,
     "force_editor": false
   },
+  "ui": { "mode": "browser | editor", "window": "app | browser", "browser_cmd": null },
   "first_run_complete": true
 }
 ```
@@ -85,7 +87,13 @@ If `node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/setup.js status`
 }
 ```
 
-`panel` defaults to `"text"` (free-form markdown answer below question). Shipped panel types: `text`, `checkbox`, `radio`, `image_picker`, `diagram`. To add more, drop new panel files in `lib/panels/<type>.js` exporting `{render, parse}` and register in `lib/panels/registry.js`.
+`panel` defaults to `"text"`. Shipped panel types: `text`, `radio`, `checkbox`, `scale`, `rank`, `image_picker`, `diagram` (Mermaid you click to annotate or select, or edit live). Options can carry previews (Mermaid, code, image, HTML mockup). Full field reference: `commands/huddle.md` step 1.
+
+Every panel exists twice: `lib/web/ui/app.js` (browser) and `lib/panels/<type>.js` (markdown editor fallback, `{render, parse}` registered in `lib/panels/registry.js`). Add a new panel to both.
+
+## Browser mode
+
+`lib/web/session.js` serves the form on `127.0.0.1` (random port, random token in every path, Host/Origin/content-type checks) and `lib/web/window.js` opens it with the user's own Chrome/Edge/Brave/Chromium in `--app` mode with a throwaway profile — a chromeless window whose close is detected as the browser process exiting. No Chromium is bundled; without one the default browser is used and a page heartbeat detects closing. Mermaid loads from jsDelivr; offline, diagrams fall back to source text. Drafts autosave to `<tmp>/<id>.draft.json`.
 
 ## Files
 
@@ -93,23 +101,22 @@ If `node ${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/skills/huddle}/lib/setup.js status`
 huddle/
 ├── SKILL.md                          # this file
 ├── config.json                       # written by /huddle-setup (gitignored)
+├── examples/demo-questions.json      # every panel; `npm run demo`
 ├── lib/
+│   ├── orchestrate.js                # session driver (browser or editor) → bundle
 │   ├── probe-editors.js              # detect editors → JSON (cross-platform)
-│   ├── setup.js                      # config CRUD, auto-trigger toggles, decideRoute
-│   ├── template.js                   # generate Q&A markdown
+│   ├── setup.js                      # config CRUD, auto-trigger, ui mode, decideRoute
+│   ├── template.js                   # generate Q&A markdown (editor mode)
 │   ├── parser.js                     # parse markdown → {answers, qids, stop}
-│   ├── validator.js                  # classify answered/pending, decide reopen
-│   └── panels/
-│       ├── registry.js               # dispatch by panel type
-│       └── text.js                   # default panel (free-form markdown)
-└── commands/
-    ├── huddle-setup.md              # first-run editor picker
-    ├── huddle-show-config.md        # print config
-    ├── huddle-set-editor.md         # manual editor override
-    ├── huddle-enable.md             # auto-trigger ON
-    ├── huddle-disable.md            # auto-trigger OFF
-    ├── huddle-threshold.md          # change cutoff
-    └── huddle-force.md              # force editor/inline/off
+│   ├── validator.js                  # classify answered/pending (both modes)
+│   ├── web/
+│   │   ├── session.js                # localhost form server, drafts, uploads
+│   │   ├── window.js                 # find Chromium, open --app window
+│   │   └── ui/                       # index.html, app.css, app.js (no build step)
+│   └── panels/                       # markdown renderers/parsers per panel
+│       ├── registry.js
+│       └── text, radio, checkbox, scale, rank, image_picker, diagram, prose
+└── commands/                         # /huddle, /huddle-setup, /huddle-ui, …
 ```
 
 ## Shipped sub-agent

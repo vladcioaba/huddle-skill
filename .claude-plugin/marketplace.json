@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "huddle",
-  "description": "Async clarification skill: opens your editor with a Q&A form when many clarifications are needed.",
+  "description": "Async clarification skill: opens a Q&A form (browser window with clickable diagrams and rich inputs, or your editor) when many clarifications are needed.",
   "owner": {
     "name": "Vlad Cioabă",
     "url": "https://github.com/vladcioaba"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "huddle",
-      "description": "Open your editor with a Q&A form to answer many clarifications at once. Saves the back-and-forth.",
+      "description": "Answer many clarifications at once in a browser window with clickable diagrams, option previews, scales and ranking — or in your editor. Saves the back-and-forth.",
       "source": "./",
       "category": "productivity"
     }
