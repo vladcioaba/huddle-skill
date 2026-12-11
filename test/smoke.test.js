@@ -82,8 +82,8 @@ describe("template + parser round trip", () => {
       "",
     ].join("\n");
     const parsed = parse(filled, [
-      { qid: "Q1", question: "x" },
-      { qid: "Q2", question: "y" },
+      { qid: "Q1", question: "Question one prose." },
+      { qid: "Q2", question: "Question two prose that wraps with indented continuation line." },
     ]);
     assert.equal(parsed.answers.Q1, "my answer one");
     assert.equal(parsed.answers.Q2, "answer two\nacross multiple lines");
@@ -147,7 +147,7 @@ describe("panels/registry", () => {
     const panels = listPanels();
     assert.deepEqual(
       panels.sort(),
-      ["checkbox", "diagram", "image_picker", "radio", "text"].sort(),
+      ["checkbox", "diagram", "image_picker", "radio", "rank", "scale", "text"].sort(),
     );
   });
   test("unknown panel throws", () => {
@@ -170,6 +170,46 @@ describe("panels/text", () => {
   test("parse skips indented prose, captures column-0 answer", () => {
     const block = "  question prose indented\n  more prose\n\nmy answer here\n";
     assert.equal(p.parse(block), "my answer here");
+  });
+});
+
+describe("parser — answers the old parser dropped", () => {
+  const long =
+    "Should the cache layer be shared across tenants or not? Shared halves memory, " +
+    "isolated avoids noisy neighbours.";
+
+  test("indented short answer that is a substring of the question survives", () => {
+    const qs = [{ qid: "Q1", question: long }];
+    const md = buildInitial("t", 1, qs);
+    // autoindent editors leave the answer indented; "no" is a substring of "not"
+    const parsed = parse(md.replace(/\n\n(---|$)/, "\n  no\n\n$1"), qs);
+    assert.equal(parsed.answers.Q1, "no");
+  });
+
+  test("autoindented multi-line answer is dedented, relative indent kept", () => {
+    const qs = [{ qid: "Q1", question: long }];
+    const md = buildInitial("t", 1, qs);
+    const parsed = parse(md.replace(/\n\n(---|$)/, "\n  first\n    nested\n\n$1"), qs);
+    assert.equal(parsed.answers.Q1, "first\n  nested");
+  });
+
+  test("re-asked banner is not read as an answer", () => {
+    const banner =
+      "[NOT DETECTED last round — answer IN PLACE: change [ ] to [x], ( ) to (x), " +
+      "or type at the start of a line with no leading spaces]\n\n";
+    const shown = [{ qid: "Q1", question: banner + long }];
+    const md = buildIteration("t", 1, 2, shown, []);
+    assert.equal(parse(md, shown).answers.Q1, "");
+  });
+
+  test("checkbox: written answer kept when no box ticked", () => {
+    const q = { qid: "Q1", question: "Which regions?", panel: "checkbox", options: ["eu", "us"] };
+    const md = getPanel("checkbox").render(q);
+    const block = md.split("\n").slice(1).join("\n") + "\nonly eu-west for now\n";
+    assert.equal(
+      getPanel("checkbox").parse(block, { question: q.question, header: "Which regions?" }),
+      "only eu-west for now",
+    );
   });
 });
 
@@ -204,6 +244,33 @@ describe("panels/radio", () => {
   test("parse picks first (x)", () => {
     const block = "( ) A\n(x) B\n";
     assert.equal(p.parse(block), "B");
+  });
+});
+
+describe("panels — browser schema in the editor fallback", () => {
+  test("object options render by label", () => {
+    const md = getPanel("radio").render({ qid: "Q1", question: "Pick", options: [{ label: "Tabs", preview: { html: "<b>" } }] });
+    assert.match(md, /\( \) Tabs$/m);
+  });
+  test("scale renders points with labels and parses the pick", () => {
+    const q = { qid: "Q1", question: "Strict?", panel: "scale", min: 1, max: 3, labels: { 3: "Max" } };
+    const md = getPanel("scale").render(q);
+    assert.match(md, /\( \) 3 \(Max\)/);
+    assert.equal(getPanel("scale").parse(md.replace("( ) 2", "(x) 2"), { question: "Strict?" }), "2");
+  });
+  test("rank maps a typed order back to labels; untouched is unanswered", () => {
+    const q = { qid: "Q1", question: "Order these", panel: "rank", options: ["A", "B", "C"] };
+    const md = getPanel("rank").render(q).split("\n").slice(1).join("\n"); // parser strips the header
+    const opts = { question: q.question, header: q.question, options: q.options };
+    assert.equal(getPanel("rank").parse(md, opts), null);
+    assert.equal(getPanel("rank").parse(`${md}3,1,2\n`, opts), "1. C\n2. A\n3. B");
+    assert.equal(getPanel("rank").parse(`${md}ok\n`, opts), "1. A\n2. B\n3. C");
+  });
+  test("diagram: untouched seed is not an answer, edits are", () => {
+    const q = { qid: "Q1", question: "Fix it", panel: "diagram", diagram: "graph LR\n  A --> B" };
+    const md = getPanel("diagram").render(q);
+    assert.equal(getPanel("diagram").parse(md, { starter: q.diagram }), null);
+    assert.match(getPanel("diagram").parse(md.replace("A --> B", "A --> C"), { starter: q.diagram }), /A --> C/);
   });
 });
 

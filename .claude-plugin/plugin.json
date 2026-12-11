@@ -1,6 +1,6 @@
 {
   "name": "huddle",
-  "description": "Async clarification skill for Claude Code. Opens your preferred editor with a Q&A form when many clarifications are needed; sub-agent validates and merges results back to the main chat.",
+  "description": "Async clarification skill for Claude Code. Opens a Q&A form when many clarifications are needed (browser app window with clickable diagrams, previews, scales and ranking, or your text editor); sub-agent validates and merges results back to the main chat.",
   "version": "0.1.0",
   "author": {
     "name": "Vlad Cioabă",

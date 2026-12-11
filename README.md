@@ -1,13 +1,21 @@
 # Huddle
 
-Async clarification skill for Claude Code. When Claude needs many answers, spawn a sub-agent that opens your preferred editor with a Q&A markdown form. Answer inline, save+close, sub-agent validates and returns a structured bundle to the main thread.
+Async clarification skill for Claude Code. When Claude needs many answers, it opens a form instead of a wall of questions in the terminal:
+
+- **Browser window** (default after `/huddle-ui browser`): a chromeless app window using the Chrome, Edge, Brave or Chromium you already have. Mermaid diagrams you click to annotate or select (or edit with live preview), option cards with code/diagram/image/HTML-mockup previews, scales, drag-to-rank, image drop and paste, "go with Claude's assumption" in one click. Nothing extra is downloaded.
+- **Text editor**: the same questions as a markdown form in vim, VS Code, Sublime, etc.
+
+Either way you answer, Claude gets a structured bundle back and carries on.
+
+Try it: `npm run demo`.
 
 Standalone — no dependency on caveman or any other skill.
 
 ## Requirements
 
 - Node.js ≥ 18 (Claude Code already ships with Node)
-- A text editor: VSCode, Sublime, Cursor, Zed, Neovim, Vim, Nano, etc. Auto-detected on first run.
+- Browser mode: any Chromium-based browser (Chrome, Edge, Brave, Chromium) for the app window; otherwise your default browser. Diagrams need network access the first time (Mermaid loads from jsDelivr).
+- Editor mode: a text editor — VSCode, Sublime, Cursor, Zed, Neovim, Vim, Nano, etc. Auto-detected on first run.
 
 ## Install
 
@@ -56,6 +64,7 @@ Detects installed editors, asks which to use, validates, writes `config.json`. I
 | `/huddle-disable` | Auto-trigger off (always inline terminal) |
 | `/huddle-threshold <N>` | Question count cutoff |
 | `/huddle-force editor\|inline\|off` | Override threshold logic |
+| `/huddle-ui browser\|editor` | Browser app window or text editor |
 
 ## Statusline badge
 
@@ -123,7 +132,7 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 }
 ```
 
-`panel` defaults to `text`. Shipped panel types: `text`, `checkbox`, `radio`, `image_picker`, `diagram`. To add more, drop new files in `lib/panels/<type>.js` and register.
+`panel` defaults to `text`. Shipped panel types: `text`, `radio`, `checkbox`, `scale`, `rank`, `image_picker`, `diagram`. Field reference and examples: `commands/huddle.md` and `examples/demo-questions.json`. A new panel needs a browser renderer in `lib/web/ui/app.js` and a markdown fallback in `lib/panels/<type>.js`.
 
 ## Config
 
@@ -137,13 +146,14 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 | Auto-trigger toggles | ✓ shipped |
 | Template + parser + validator | ✓ shipped |
 | All panels (text, checkbox, radio, image_picker, diagram) | ✓ shipped |
-| Slash commands | ✓ 13 shipped |
+| Slash commands | ✓ 14 shipped |
 | Sync `/huddle` runner (`lib/orchestrate.js`) | ✓ shipped |
 | Async background spawn + session state registry | ✓ shipped |
 | Assumption snapshot + merge diff | ✓ shipped |
 | Hooks (SessionStart / UserPromptSubmit) | ✓ shipped |
 | Statusline badge | ✓ shipped |
 | Terminal-window spawn (`spawn_in_terminal`) — macOS/Linux/Windows | ✓ shipped |
+| Browser mode: app window, diagram annotate/select/edit, previews, scale, rank, image drop | ✓ shipped |
 
 ## Cross-platform
 
