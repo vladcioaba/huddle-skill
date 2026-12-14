@@ -1,0 +1,33 @@
+[
+  {
+    "qid": "Q1",
+    "panel": "flow",
+    "question": "Here is how I plan to run a login request. Move, rename or delete boxes, edit the code, rewire arrows, or leave comments, then send it back. If it already looks right, choose \"Looks right as is\".",
+    "assumed": "Refresh tokens are stored hashed in Postgres",
+    "flow": {
+      "direction": "TB",
+      "nodes": [
+        { "id": "route", "label": "POST /auth/login", "lang": "ts", "link": "/Users/example/app/src/routes/auth.ts:18",
+          "code": "router.post('/auth/login', async (req, res) => {\n  const creds = LoginBody.parse(req.body);\n  const user = await auth.verify(creds);\n  res.json(await tokens.issue(user));\n});" },
+        { "id": "validate", "label": "LoginBody schema", "lang": "ts",
+          "code": "export const LoginBody = z.object({\n  email: z.string().email(),\n  password: z.string().min(8),\n});" },
+        { "id": "verify", "label": "auth.verify()", "lang": "ts",
+          "code": "async verify({ email, password }) {\n  const user = await users.byEmail(email);\n  if (!user || !(await bcrypt.compare(password, user.hash)))\n    throw new Unauthorized();\n  return user;\n}" },
+        { "id": "issue", "label": "tokens.issue()", "lang": "ts",
+          "code": "async issue(user) {\n  const access = jwt.sign({ sub: user.id }, key, { expiresIn: '15m' });\n  const refresh = randomToken();\n  await refreshTokens.insert(user.id, sha256(refresh));\n  return { access, refresh };\n}" },
+        { "id": "db", "label": "Postgres", "kind": "db", "note": "users, refresh_tokens" }
+      ],
+      "edges": [
+        { "from": "route", "to": "validate", "label": "parse body", "step": 1 },
+        { "from": "route", "to": "verify", "label": "check password", "step": 2 },
+        { "from": "verify", "to": "db", "label": "users.byEmail" },
+        { "from": "route", "to": "issue", "label": "sign tokens", "step": 3 },
+        { "from": "issue", "to": "db", "label": "store refresh hash" }
+      ]
+    }
+  },
+  {
+    "qid": "Q2",
+    "question": "Anything else before I write this?"
+  }
+]

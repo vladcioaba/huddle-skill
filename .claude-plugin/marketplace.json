@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "huddle",
-      "description": "Answer many clarifications at once in a browser window with clickable diagrams, option previews, scales and ranking — or in your editor. Saves the back-and-forth.",
+      "description": "Answer many clarifications at once in a browser window with clickable diagrams, editable architecture flows, code review before commit, option previews, scales and ranking — or in your editor. Saves the back-and-forth.",
       "source": "./",
       "category": "productivity"
     }

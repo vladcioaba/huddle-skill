@@ -12,6 +12,7 @@
     "status": "node lib/setup.js status",
     "show": "node lib/setup.js show",
     "test": "node --test test/*.test.js",
-    "demo": "node lib/orchestrate.js --questions examples/demo-questions.json --ui browser --no-state --title \"Huddle demo\""
+    "demo": "node lib/orchestrate.js --questions examples/demo-questions.json --ui browser --no-state --title \"Huddle demo\"",
+    "demo:flow": "node lib/orchestrate.js --questions examples/flow-question.json --ui browser --no-state --title \"Login flow proposal\""
   }
 }

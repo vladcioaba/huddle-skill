@@ -98,6 +98,17 @@ text is long (diagram notes, rankings). If `summary` is `window_closed`,
 the user closed the form without sending: classify what they typed, and
 mark the rest aborted.
 
+`flow` answers (architecture / execution-flow review): `"Approved as proposed."`
+is **clear** with intent "approve the design as proposed". A change list
+("Changes to the proposed design: …") is **clear**: summarize the changes in
+`extracted_intent`, one clause each. A comment on a box that asks a question
+rather than requesting a change is **ambiguous**; quote it in the follow-up.
+
+Code reviews (`qid` "R1", `value.verdict`) come from `lib/review.js run`, which
+reports the verdict itself; the main thread acts on it directly. If one reaches
+you, classify `approved` as **clear**, and `changes_requested` / `commented` as
+**clear** with `extracted_intent` listing each requested change.
+
 ## Cross-question signals — when to flag
 
 - An answer says "rethink", "this whole approach is wrong", "ignore the

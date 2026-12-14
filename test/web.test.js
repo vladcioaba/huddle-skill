@@ -44,6 +44,20 @@ describe("web/session", () => {
     await s.result;
   });
 
+  test("serves the flow modules as JS and allows esm.sh in the page CSP", async () => {
+    const s = await session();
+    for (const f of ["flow.js", "graph.js"]) {
+      const r = await fetch(`${s.url}${f}`);
+      assert.equal(r.status, 200, f);
+      assert.match(r.headers.get("content-type"), /javascript/);
+    }
+    assert.equal((await fetch(`${s.url}session.js`)).status, 404);
+    const csp = (await fetch(s.url)).headers.get("content-security-policy");
+    assert.match(csp, /script-src 'self' https:\/\/cdn\.jsdelivr\.net https:\/\/esm\.sh/);
+    s.abort();
+    await s.result;
+  });
+
   test("submit with open questions is refused, force sends anyway", async () => {
     const s = await session();
     const r1 = await (await postJson(`${s.url}submit`, { answers: { Q1: { text: "pg", value: { choice: "pg" } } } })).json();

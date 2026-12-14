@@ -456,6 +456,146 @@ main { min-width: 0; }
   font-weight: 600;
 }
 
+/* ---------- flow (React Flow canvas) ---------- */
+
+.flow {
+  position: relative;
+  height: 560px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.flow-canvas { width: 100%; height: 100%; }
+/* A page with a flow question gets a wide column; text keeps its measure. */
+body.has-flow .shell { max-width: 1320px; grid-template-columns: 112px minmax(0, 1fr); }
+body.has-flow .dock-inner { max-width: 1320px; }
+body.has-flow .q-body:not(:has(.flow)) { max-width: 760px; }
+.flow-loading { padding: 20px; }
+.flow.is-expanded {
+  position: fixed;
+  inset: 16px;
+  height: auto;
+  z-index: 30;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+body.has-expanded-flow .dock { visibility: hidden; }
+.flow-summary { margin: 6px 0 0; font-size: 14px; color: var(--accent); }
+.flow-summary:empty { display: none; }
+
+.flow .react-flow {
+  --xy-background-color: var(--surface);
+  --xy-background-pattern-color: var(--rule-2);
+  --xy-edge-stroke-default: var(--ink-2);
+  --xy-edge-stroke-selected-default: var(--accent);
+  --xy-connectionline-stroke-default: var(--accent);
+  --xy-edge-label-background-color-default: var(--surface);
+  --xy-edge-label-color-default: var(--ink);
+  --xy-controls-button-background-color-default: var(--surface);
+  --xy-controls-button-color-default: var(--ink);
+  --xy-controls-button-border-color-default: var(--rule);
+  --xy-handle-background-color-default: var(--ink-2);
+  --xy-handle-border-color-default: var(--surface);
+  font-family: var(--sans);
+}
+.flow .react-flow__edge-textbg { fill: var(--surface); }
+.flow .react-flow__edge-text { font: 500 12px var(--sans); fill: var(--ink); }
+.flow .react-flow__handle { width: 9px; height: 9px; }
+.flow .react-flow__node.selected .fl-node,
+.flow .fl-node.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+
+.fl-node {
+  min-width: 170px;
+  max-width: 300px;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: 13px;
+}
+.fl-code-node { width: max-content; min-width: 260px; max-width: 560px; }
+.fl-node.is-new { border-style: dashed; border-color: var(--accent); }
+.fl-node.is-changed { border-color: var(--amber); }
+.fl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 11px;
+  cursor: grab;
+}
+.fl-label { font-weight: 600; overflow-wrap: anywhere; }
+.fl-kind { color: var(--ink-2); font-size: 11px; }
+.fl-flag { margin-left: auto; color: var(--amber); font-size: 11px; font-weight: 600; }
+.fl-node.is-new .fl-flag { color: var(--accent); }
+.fl-pre {
+  margin: 0;
+  max-height: 252px;
+  overflow: auto;
+  padding: 8px 11px 10px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 0 0 9px 9px;
+  font: 12px/1.5 var(--mono);
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+}
+.fl-note { padding: 6px 11px 8px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 12px; }
+
+/* review mode */
+.fl-node.is-ok { border-color: var(--accent); }
+.fl-node.is-ok .fl-flag { color: var(--accent); }
+.fl-node.is-change { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.fl-file { padding: 0 11px 6px; color: var(--ink-2); font: 11px var(--mono); overflow-wrap: anywhere; }
+.fl-about { padding: 6px 11px 8px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 12px; font-style: italic; }
+.fl-diff { padding: 4px 0 6px; white-space: pre; }
+.fl-dl { display: flex; min-width: max-content; padding-right: 11px; }
+.fl-dl > code { font: inherit; }
+.fl-dl.is-add { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.fl-dl.is-del { background: color-mix(in srgb, #d0453b 16%, transparent); color: var(--ink-2); }
+.fl-dl.is-del > code { text-decoration: line-through; text-decoration-color: color-mix(in srgb, #d0453b 60%, transparent); }
+.fl-ln { flex: 0 0 38px; padding-right: 8px; text-align: right; color: var(--ink-2); opacity: 0.6; user-select: none; }
+.fl-sign { flex: 0 0 14px; color: var(--ink-2); user-select: none; }
+.fl-title { font-weight: 600; font-size: 14px; }
+.fl-inspector .fl-file { padding: 0; }
+.fl-about-text { margin: 0; color: var(--ink-2); font-style: italic; }
+.fl-verdicts { justify-content: flex-start; }
+.fl-verdict.is-on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.fl-verdict.is-on:last-child { background: var(--amber); border-color: var(--amber); }
+.flow-approve:disabled { opacity: 0.55; cursor: not-allowed; }
+.flow-approve.is-on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+.out { margin-top: 12px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.out-head { margin: 0; padding: 10px 14px; font-size: 14px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+.out-item + .out-item { border-top: 1px solid var(--rule); }
+.out-item > summary { display: flex; gap: 12px; align-items: baseline; padding: 9px 14px; cursor: pointer; font-size: 13px; }
+.out-item[open] > summary { background: var(--surface); }
+.out-file { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.out-stat { margin-left: auto; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.out-diff { margin: 0; max-height: 320px; overflow: auto; font: 12px/1.5 var(--mono); background: var(--surface); }
+.out-item .field { display: block; width: calc(100% - 28px); margin: 8px 14px 12px; }
+
+.fl-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.fl-toolbar .btn { background: var(--surface); }
+.fl-shell { display: flex; width: 100%; height: 100%; }
+.fl-shell > .react-flow { flex: 1; min-width: 0; }
+.fl-side {
+  flex: 0 0 280px;
+  overflow: auto;
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+}
+.flow.is-expanded .fl-side { flex-basis: 360px; }
+.flow .fl-when-big, .flow.is-expanded .fl-when-small { display: none; }
+.flow.is-expanded .fl-when-big { display: inline; }
+.fl-inspector { display: grid; gap: 10px; padding: 14px; font-size: 13px; }
+.fl-help p { margin: 0; color: var(--ink-2); }
+.fl-field { display: grid; gap: 4px; }
+.fl-field > span { color: var(--ink-2); font-size: 12px; }
+.fl-field .field { font-size: 13px; padding: 7px 9px; }
+.fl-field textarea.mono { min-height: 120px; }
+.fl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
 /* ---------- dock ---------- */
 
 .dock {
@@ -502,6 +642,8 @@ main { min-width: 0; }
 
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: 32px 18px 180px; }
+  body.has-flow .shell { grid-template-columns: minmax(0, 1fr); }
+  .flow { height: 480px; }
   .rail { display: none; }
   .masthead h1 { font-size: 26px; }
   .dia-split.is-editing { grid-template-columns: minmax(0, 1fr); }

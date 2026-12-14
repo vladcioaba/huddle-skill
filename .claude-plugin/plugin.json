@@ -1,6 +1,6 @@
 {
   "name": "huddle",
-  "description": "Async clarification skill for Claude Code. Opens a Q&A form when many clarifications are needed (browser app window with clickable diagrams, previews, scales and ranking, or your text editor); sub-agent validates and merges results back to the main chat.",
+  "description": "Async clarification skill for Claude Code. Opens a Q&A form when many clarifications are needed (browser app window with clickable diagrams, editable architecture and execution-flow canvases, previews, scales and ranking, or your text editor); sub-agent validates and merges results back to the main chat.",
   "version": "0.1.0",
   "author": {
     "name": "Vlad Cioabă",
@@ -30,6 +30,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/review-gate.js\"",
+            "timeout": 15
+          }
+        ]
+      }
     ]
   },
   "permissions": {
@@ -51,7 +63,13 @@
       "Bash(node ~/.claude/skills/huddle/lib/probe-editors.js:*)",
       "Bash(node ~/.claude/skills/huddle/lib/state.js:*)",
       "Bash(node ~/.claude/skills/huddle/lib/assumptions.js:*)",
-      "Bash(node ~/.claude/skills/huddle/lib/diff.js:*)"
+      "Bash(node ~/.claude/skills/huddle/lib/diff.js:*)",
+      "Bash(node ${CLAUDE_PLUGIN_ROOT}/lib/review.js build:*)",
+      "Bash(node ${CLAUDE_PLUGIN_ROOT}/lib/review.js run:*)",
+      "Bash(node ${CLAUDE_PLUGIN_ROOT}/lib/review.js check:*)",
+      "Bash(node ~/.claude/skills/huddle/lib/review.js build:*)",
+      "Bash(node ~/.claude/skills/huddle/lib/review.js run:*)",
+      "Bash(node ~/.claude/skills/huddle/lib/review.js check:*)"
     ]
   }
 }

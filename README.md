@@ -2,12 +2,13 @@
 
 Async clarification skill for Claude Code. When Claude needs many answers, it opens a form instead of a wall of questions in the terminal:
 
-- **Browser window** (default after `/huddle-ui browser`): a chromeless app window using the Chrome, Edge, Brave or Chromium you already have. Mermaid diagrams you click to annotate or select (or edit with live preview), option cards with code/diagram/image/HTML-mockup previews, scales, drag-to-rank, image drop and paste, "go with Claude's assumption" in one click. Nothing extra is downloaded.
+- **Browser window** (default after `/huddle-ui browser`): a chromeless app window using the Chrome, Edge, Brave or Chromium you already have. Mermaid diagrams you click to annotate or select (or edit with live preview), an editable architecture / execution-flow canvas (boxes holding code, arrows in run order: drag, rewire, edit and comment, then send it back), option cards with code/diagram/image/HTML-mockup previews, scales, drag-to-rank, image drop and paste, "go with Claude's assumption" in one click. Nothing extra is downloaded.
 - **Text editor**: the same questions as a markdown form in vim, VS Code, Sublime, etc.
+- **Code review before integrating**: after Claude writes code, it lays the change out as a flow of boxes holding the real code and its diff, arrows in run order. You mark each box, comment or suggest code, open anything not in the diagram, then approve or send it back. An optional commit gate (`/huddle-review gate on`) blocks Claude's `git commit` until the exact changes are approved.
 
 Either way you answer, Claude gets a structured bundle back and carries on.
 
-Try it: `npm run demo`.
+Try it: `npm run demo` (every panel) or `npm run demo:flow` (a proposed login flow with code boxes).
 
 Standalone — no dependency on caveman or any other skill.
 
@@ -132,7 +133,7 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 }
 ```
 
-`panel` defaults to `text`. Shipped panel types: `text`, `radio`, `checkbox`, `scale`, `rank`, `image_picker`, `diagram`. Field reference and examples: `commands/huddle.md` and `examples/demo-questions.json`. A new panel needs a browser renderer in `lib/web/ui/app.js` and a markdown fallback in `lib/panels/<type>.js`.
+`panel` defaults to `text`. Shipped panel types: `text`, `radio`, `checkbox`, `scale`, `rank`, `image_picker`, `diagram`, `flow`. Field reference and examples: `commands/huddle.md` and `examples/demo-questions.json`. A new panel needs a browser renderer in `lib/web/ui/app.js` and a markdown fallback in `lib/panels/<type>.js`.
 
 ## Config
 
@@ -154,6 +155,8 @@ Defaults: 4+ questions OR 800+ total chars → editor; else inline.
 | Statusline badge | ✓ shipped |
 | Terminal-window spawn (`spawn_in_terminal`) — macOS/Linux/Windows | ✓ shipped |
 | Browser mode: app window, diagram annotate/select/edit, previews, scale, rank, image drop | ✓ shipped |
+| `flow` panel: React Flow canvas with code boxes and step-numbered arrows; change list + Mermaid back to Claude | ✓ shipped |
+| Code review before integrating (`lib/review.js`): real diffs in boxes, coverage of every changed line, approvals tied to the exact code, optional commit gate | ✓ shipped |
 
 ## Cross-platform
 

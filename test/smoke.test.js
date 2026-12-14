@@ -147,7 +147,7 @@ describe("panels/registry", () => {
     const panels = listPanels();
     assert.deepEqual(
       panels.sort(),
-      ["checkbox", "diagram", "image_picker", "radio", "rank", "scale", "text"].sort(),
+      ["checkbox", "diagram", "flow", "image_picker", "radio", "rank", "scale", "text"].sort(),
     );
   });
   test("unknown panel throws", () => {

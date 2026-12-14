@@ -30,6 +30,7 @@ Run a clarification session. Depending on `ui.mode` in config (see `/huddle-ui`)
    | `rank` | priorities, order | `options` | numbered list / ordered labels |
    | `image_picker` | screenshots, mockups | `accept: ["png", …]` | file paths / paths |
    | `diagram` | "is this architecture right?" | `diagram` (Mermaid), `mode`: `annotate` (click a box to comment, default) \| `select` (click boxes to pick) \| `edit` (live source editor), `editable`, `links: {"NodeId": "/abs/file.ts:42"}` (adds "Open in VS Code" on that box's note) | notes / selection / edited source; `value` = `{notes, selected, source}` |
+   | `flow` | proposing an architecture or an execution flow to approve | `flow: {direction?: "TB"\|"LR", nodes: [{id, label, kind?, code?, lang?, note?, link?}], edges: [{from, to, label?, step?}]}`. A box with `code` is drawn as a code box; `step` numbers the arrows in run order. The user drags, renames, deletes or adds boxes, edits code, rewires arrows and comments, or clicks "Looks right as is" | `"Approved as proposed."`, or the list of changes followed by the resulting design as Mermaid; `value` = `{approved}` or `{changes, graph}` |
 
    `options` entries may be strings or objects `{label, description?, recommended?, preview?}` where `preview` is one of `{mermaid}`, `{code}`, `{image}` (path or URL), `{html, height?}`. Use previews when the choice is visual (layouts, diagrams, API shapes): the user compares them side by side.
 
